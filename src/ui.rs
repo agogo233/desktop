@@ -238,7 +238,7 @@ pub fn apply_zoom(window: &mut Window) {
     window.set_rem_size(px(16. * zoom()));
 }
 
-use crate::theme::{MONO, Theme, Tone, c, gradient};
+use crate::theme::{Theme, Tone, c, gradient};
 
 pub fn icon(name: &str, size: f32, color: Hsla) -> Svg {
     svg()
@@ -270,7 +270,7 @@ pub fn top_bar() -> f32 {
 
 pub fn mono(text: impl Into<SharedString>, color: Hsla) -> Div {
     div()
-        .font_family(MONO)
+        .font_family(crate::theme::mono())
         .font_weight(FontWeight::MEDIUM)
         .text_size(dp(11.))
         .line_height(dp(14.))
@@ -281,7 +281,7 @@ pub fn mono(text: impl Into<SharedString>, color: Hsla) -> Div {
 
 pub fn overline(text: impl Into<SharedString>, color: Hsla) -> Div {
     div()
-        .font_family(MONO)
+        .font_family(crate::theme::mono())
         .font_weight(FontWeight::MEDIUM)
         .text_size(dp(10.))
         .line_height(dp(12.))

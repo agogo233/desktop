@@ -145,7 +145,7 @@ impl crate::glide::Card for DraggedThreads {
                 28. * lift * s,
                 -6. * lift * s,
             )])
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(at(text.size, 13.))
             .line_height(at(text.line, 18.))
             .text_color(t.text)

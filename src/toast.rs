@@ -50,7 +50,7 @@ impl Toast {
         let width_of = |line: &str| -> f32 {
             let run = TextRun {
                 len: line.len(),
-                font: gpui::font(crate::theme::SANS),
+                font: gpui::font(crate::theme::sans()),
                 color: gpui::black(),
                 background_color: None,
                 underline: None,

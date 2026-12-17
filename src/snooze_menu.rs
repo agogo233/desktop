@@ -1100,7 +1100,7 @@ impl Render for SnoozeMenu {
             )
             .size_full()
             .p(dp(MENU_MARGIN))
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(dp(13.))
             .line_height(dp(18.))
             .text_color(t.text)

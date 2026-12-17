@@ -98,7 +98,7 @@ impl ShortcutsSheet {
                 (text_width(
                     &crate::i18n::lookup(name, None),
                     13.,
-                    crate::theme::SANS,
+                    crate::theme::sans(),
                     cx,
                 ) + 2. * TAB_PAD
                     + 2.)
@@ -253,7 +253,7 @@ impl Render for ShortcutsSheet {
             .px(dp(PAD))
             .pb(dp(PAD))
             .bg(t.raised)
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(dp(13.))
             .line_height(dp(18.))
             .text_color(t.text)

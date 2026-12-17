@@ -926,7 +926,7 @@ impl Render for MessageWindow {
                 })
             }))
             .bg(t.surface)
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(dp(13.))
             .line_height(dp(18.))
             .text_color(t.text)

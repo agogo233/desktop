@@ -608,7 +608,7 @@ pub(super) fn account_list(
     div()
         .size_full()
         .p(dp(MENU_MARGIN))
-        .font_family(crate::theme::SANS)
+        .font_family(crate::theme::sans())
         .text_size(dp(13.))
         .line_height(dp(18.))
         .text_color(t.text)
@@ -879,7 +879,7 @@ impl UpdatePill {
         let frame = div()
             .size_full()
             .p(dp(MENU_MARGIN))
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(dp(13.))
             .line_height(dp(18.))
             .text_color(t.text);
@@ -1028,7 +1028,7 @@ impl UpdatePill {
         let frame = div()
             .size_full()
             .p(dp(MENU_MARGIN))
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(dp(13.))
             .line_height(dp(18.))
             .text_color(t.text);
@@ -1116,7 +1116,7 @@ impl Render for NoticeToast {
         div()
             .size_full()
             .p(dp(MENU_MARGIN))
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(dp(13.))
             .line_height(dp(18.))
             .text_color(t.text)
@@ -1220,7 +1220,7 @@ impl Render for UndoToast {
         div()
             .size_full()
             .p(dp(MENU_MARGIN))
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(dp(13.))
             .line_height(dp(18.))
             .text_color(t.text)
@@ -1630,7 +1630,7 @@ impl MenuPopup {
         div()
             .size_full()
             .p(dp(MENU_MARGIN))
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(dp(13.))
             .line_height(dp(18.))
             .text_color(t.text)
@@ -1679,7 +1679,7 @@ impl Render for MenuPopup {
         div()
             .size_full()
             .p(dp(MENU_MARGIN))
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(dp(13.))
             .line_height(dp(18.))
             .text_color(t.text)
@@ -1774,7 +1774,7 @@ impl MenuPopup {
                     let room = picker.width - MENU_ROW_CHROME;
                     let path = label.whole.strip_suffix(&label.own).unwrap_or_default();
                     let path = path.trim_end_matches('/');
-                    let left = room - text_width(&label.own, 13., crate::theme::SANS, cx) - 4.;
+                    let left = room - text_width(&label.own, 13., crate::theme::sans(), cx) - 4.;
                     let within = (!path.is_empty() && left > 0.).then(|| {
                         div()
                             .text_color(t.text3)
@@ -1796,7 +1796,7 @@ impl MenuPopup {
                     // the labels one is in show while searching.
                     let path = label.whole.strip_suffix(&label.own).unwrap_or_default();
                     let path = path.trim_end_matches('/');
-                    let left = room - text_width(&label.own, 13., crate::theme::SANS, cx) - 4.;
+                    let left = room - text_width(&label.own, 13., crate::theme::sans(), cx) - 4.;
                     let within = (label.inbox && !path.is_empty() && left > 0.).then(|| {
                         div()
                             .text_color(t.text3)
@@ -2332,20 +2332,20 @@ impl Nimbra {
                 .iter()
                 .map(|row| match row {
                     FromRow::Account { email, .. } => {
-                        text_width(email, 13., crate::theme::SANS, cx)
+                        text_width(email, 13., crate::theme::sans(), cx)
                     }
                     FromRow::Alias { address, name, .. } => {
                         let name = if name.is_empty() {
                             0.
                         } else {
-                            text_width(name, 13., crate::theme::SANS, cx).min(160.) + 10.
+                            text_width(name, 13., crate::theme::sans(), cx).min(160.) + 10.
                         };
-                        text_width(address, 13., crate::theme::SANS, cx) + name
+                        text_width(address, 13., crate::theme::sans(), cx) + name
                     }
                     FromRow::Edit => text_width(
                         &t!("actions-menu-edit-addresses"),
                         13.,
-                        crate::theme::SANS,
+                        crate::theme::sans(),
                         cx,
                     ),
                 })
@@ -2356,7 +2356,7 @@ impl Nimbra {
             // signature's name), rather than cutting it off.
             let longest = items
                 .iter()
-                .map(|(_, label, _)| text_width(label, 13., crate::theme::SANS, cx))
+                .map(|(_, label, _)| text_width(label, 13., crate::theme::sans(), cx))
                 .fold(0., f32::max);
             let width = MENU_WIDTH.max((longest + MENU_ROW_CHROME).ceil());
             // A label's whole name can be long: the picker cuts it off.
@@ -3207,7 +3207,7 @@ impl Nimbra {
         } else {
             150.
         };
-        let width = (text_width(&widest, 13., crate::theme::SANS, cx) + buttons)
+        let width = (text_width(&widest, 13., crate::theme::sans(), cx) + buttons)
             .clamp(300., 560.)
             .ceil();
         // Room for the bar under the label and the button.

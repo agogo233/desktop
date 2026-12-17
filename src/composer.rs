@@ -223,7 +223,7 @@ fn foot_needs(switches: usize, later_key: Option<&str>, icons: f32, side: f32, c
     // more for the symbols drawn as icons; with the button's gap, and 4 less of its padding.
     let key = |key: &str| {
         let shown = crate::shortcuts::shown(key);
-        10. + 2. + text_width(&shown, 11., crate::theme::MONO, cx) * 1.15 + 8. - 4.
+        10. + 2. + text_width(&shown, 11., crate::theme::mono(), cx) * 1.15 + 8. - 4.
     };
     let later =
         super::reading::button_width(&t!("compose-send-later"), cx) + later_key.map_or(0., key);
@@ -6124,7 +6124,7 @@ impl Render for ComposeWindow {
             .size_full()
             // The pop-up's colour, so it looks the same in a window of its own.
             .bg(t.raised)
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(dp(13.))
             .line_height(dp(18.))
             .text_color(t.text)

@@ -1978,7 +1978,7 @@ impl Nimbra {
                         .child(icon("zap", 15., t.text3))
                         .child(
                             div()
-                                .font_family(crate::theme::MONO)
+                                .font_family(crate::theme::mono())
                                 .text_size(dp(12.5))
                                 .child(*tip),
                         )

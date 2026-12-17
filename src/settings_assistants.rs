@@ -678,7 +678,7 @@ fn command_row(
                         .flex_1()
                         .min_w(dp(0.))
                         .truncate()
-                        .font_family(crate::theme::MONO)
+                        .font_family(crate::theme::mono())
                         // Geist Mono's ligatures join " --" and lose the space before it.
                         .font_features(gpui::FontFeatures(std::sync::Arc::new(
                             ["calt", "liga", "clig", "dlig"]

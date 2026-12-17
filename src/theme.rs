@@ -605,8 +605,17 @@ impl Tone {
 /// How much of a control shows while it can do nothing.
 pub const DISABLED: f32 = 0.5;
 
-pub const SANS: &str = "Geist";
-pub const MONO: &str = "Geist Mono";
+/// The sans nearly every control draws in (Settings › Appearance): Geist, or the font
+/// picked there.
+pub fn sans() -> &'static str {
+    crate::ui_font::sans()
+}
+
+/// The mono of keys and code: Geist Mono, or the font picked there.
+pub fn mono() -> &'static str {
+    crate::ui_font::mono()
+}
+
 pub const SERIF: &str = "Instrument Serif";
 
 /// The serif of big titles in the language shown. Instrument Serif has only the Latin

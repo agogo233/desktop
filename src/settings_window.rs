@@ -757,7 +757,7 @@ impl SettingsWindow {
             .overflow_y_scroll()
             .px(dp(16.))
             .py(dp(12.))
-            .font_family(crate::theme::MONO)
+            .font_family(crate::theme::mono())
             .text_size(dp(11.5))
             .line_height(dp(17.))
             .text_color(t.text2)
@@ -1470,7 +1470,7 @@ impl Render for SettingsWindow {
             .flex()
             .size_full()
             .bg(t.surface)
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(dp(13.))
             .line_height(dp(18.))
             .text_color(t.text)
@@ -2374,6 +2374,64 @@ impl SettingsWindow {
             self.swipe_settings(t, cx),
             self.backup_settings(t, cx),
         ]
+    }
+
+    /// Settings › Appearance › the interface's fonts: the sans nearly every control draws
+    /// in, and the mono of keys and code, out of the fonts on this computer, the default
+    /// first. Switches every window at once.
+    fn font_row(
+        &self,
+        t: &Theme,
+        id: &'static str,
+        is_mono: bool,
+        fonts: Vec<String>,
+        default_label: SharedString,
+        picked: &str,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let default = if is_mono {
+            crate::ui_font::DEFAULT_MONO
+        } else {
+            crate::ui_font::DEFAULT_SANS
+        };
+        let options: Vec<&str> = std::iter::once(default_label.as_ref())
+            .chain(fonts.iter().map(String::as_str))
+            .collect();
+        let selected = if picked == default {
+            0
+        } else {
+            fonts
+                .iter()
+                .position(|f| f == picked)
+                .map_or(0, |at| at + 1)
+        };
+        let (label, detail) = if is_mono {
+            (
+                t!("settings-ui-font-mono"),
+                t!("settings-ui-font-mono-detail"),
+            )
+        } else {
+            (t!("settings-ui-font"), t!("settings-ui-font-detail"))
+        };
+        row(
+            t,
+            &label,
+            &detail,
+            self.choice_list(t, id, &options, selected, cx, move |this, i, cx| {
+                let family = if i == 0 {
+                    default.to_owned()
+                } else {
+                    fonts[i - 1].clone()
+                };
+                let (sans, mono) = if is_mono {
+                    (None, Some(family))
+                } else {
+                    (Some(family), None)
+                };
+                this.owner.update(cx, |n, cx| n.set_ui_font(sans, mono, cx));
+                cx.notify();
+            }),
+        )
     }
 
     /// Settings › General › Language: System (the system's preferred language Nimbra
@@ -3358,7 +3416,7 @@ impl SettingsWindow {
     fn appearance(&mut self, t: &Theme, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let n = self.owner.read(cx);
         let conversations = n.settings.conversations;
-        let (theme, colors, size, zoom, newest_first, subject_own_line, look) = (
+        let (theme, colors, size, zoom, newest_first, subject_own_line, look, ui_font) = (
             n.settings.theme,
             n.settings.theme_colors,
             n.settings.reader_text,
@@ -3367,6 +3425,7 @@ impl SettingsWindow {
             n.settings.newest_first,
             n.settings.subject_own_line,
             n.look,
+            n.ui_font.clone(),
         );
         // Small previews of each look.
         // GPUI clips to a rectangle, not to the rounded tile: the preview's own outer corners
@@ -3532,6 +3591,28 @@ impl SettingsWindow {
                     },
                 )),
         );
+        // The fonts on this computer, sorted: the bundled Geist and Geist Mono are among
+        // them, for they are added to the text system as the app starts.
+        let fonts = cx.text_system().all_font_names();
+        let default_label = t!("settings-ui-font-default");
+        let sans_row = self.font_row(
+            t,
+            "ui-font-sans",
+            false,
+            fonts.clone(),
+            default_label.clone(),
+            &ui_font.sans,
+            cx,
+        );
+        let mono_row = self.font_row(
+            t,
+            "ui-font-mono",
+            true,
+            fonts,
+            default_label,
+            &ui_font.mono,
+            cx,
+        );
         // Only the sizes the main window fits on its screen at (`ui::sizes_that_fit`).
         let steps = crate::ui::sizes_that_fit(crate::ui::main_screen_room(cx));
         let labels: Vec<String> = steps.iter().map(|s| format!("{s}%")).collect();
@@ -3686,6 +3767,7 @@ impl SettingsWindow {
                     .collect(),
             ),
             group(t, None, vec![zoom_row, size_row]),
+            group(t, None, vec![sans_row, mono_row]),
         ]
         .into_iter()
         .chain(icons)
@@ -4025,7 +4107,7 @@ impl SettingsWindow {
             .bg(t.hover)
             .border_1()
             .border_color(t.border)
-            .font_family(crate::theme::MONO)
+            .font_family(crate::theme::mono())
             .child(div().w_full().child(self.custom_hex.clone()))
             .child(self.stops.reveal_for(&focus));
         let hex_row = div()
@@ -8755,7 +8837,7 @@ fn per_row(count: usize, room: f32, gap: f32, least: f32) -> usize {
 }
 
 fn label_width(cx: &App, text: &str, size: f32) -> f32 {
-    crate::app::text_width_in(text, size, crate::theme::SANS, FontWeight::MEDIUM, cx)
+    crate::app::text_width_in(text, size, crate::theme::sans(), FontWeight::MEDIUM, cx)
 }
 
 /// Running as Nimbra.app, which is what macOS registers handlers and defaults for; on
@@ -8861,7 +8943,7 @@ fn lifted_row(
 ) -> AnyElement {
     let t = Theme::of(dark);
     let row = div()
-        .font_family(crate::theme::SANS)
+        .font_family(crate::theme::sans())
         .text_size(dp(13.))
         .line_height(dp(18.))
         .text_color(t.text)
@@ -9196,7 +9278,7 @@ fn preview_block(t: &Theme, block: &Block) -> AnyElement {
             )
             .child(div().flex_1().min_w(dp(0.)).child(text())),
         Kind::Code => div()
-            .font_family(crate::theme::MONO)
+            .font_family(crate::theme::mono())
             .text_size(dp(12.5))
             .child(text()),
         Kind::Rule => div().h(dp(1.)).my(dp(6.)).bg(t.border),

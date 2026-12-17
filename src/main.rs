@@ -81,6 +81,7 @@ mod tooltip;
 mod tray;
 mod turns;
 mod ui;
+mod ui_font;
 mod update;
 mod usage;
 mod wallpaper;
@@ -828,6 +829,8 @@ fn main() {
         crate::ui::set_zoom_to_fit(settings.zoom(), cx);
         crate::theme::set_colors(settings.theme_colors);
         crate::theme::set_custom(settings.custom_colors.clone());
+        // The fonts the interface draws in, before any window opens (`ui_font.rs`).
+        crate::ui_font::init();
         // The tray icon first: opened at login (`--background`) with Nimbra kept in the
         // tray, it starts there, checking for mail, with no window (`tray::start_away`).
         // A Mac has no tray to keep it in but always hides the window: the Dock brings it

@@ -198,7 +198,7 @@ impl Nimbra {
         } else {
             t!("list-selected", n = targets.len())
         };
-        let word = |label: &str| 9. + text_width(label, 13.5, crate::theme::SANS, cx) * 1.05 + 9.;
+        let word = |label: &str| 9. + text_width(label, 13.5, crate::theme::sans(), cx) * 1.05 + 9.;
         let extra = word(&count)
             + if all {
                 0.
@@ -1387,7 +1387,7 @@ impl Nimbra {
         // stays, and All goes back).
         let unread_text = (unread > 0).then(|| unread.to_string());
         let unread_off = unread == 0 && !self.unread_only;
-        let word = |label: &str| text_width(label, 13.5, crate::theme::SANS, cx);
+        let word = |label: &str| text_width(label, 13.5, crate::theme::sans(), cx);
         let (all_text, unread_word) = (t!("list-filter-all"), t!("list-filter-unread"));
         let worded = [
             9. + 16. + 6. + word(&all_text) + 9.,

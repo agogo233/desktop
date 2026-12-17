@@ -1161,7 +1161,7 @@ impl Rows {
 
 /// The pill's width for its words: icon, gap, padding and border around them.
 pub(super) fn pill_width(label: &str, cx: &App) -> f32 {
-    16. + 6. + 8. + 10. + 2. + text_width(label, 12., crate::theme::SANS, cx)
+    16. + 6. + 8. + 10. + 2. + text_width(label, 12., crate::theme::sans(), cx)
 }
 
 /// Without words, the pill is a circle this wide.
@@ -1976,7 +1976,7 @@ fn card(t: &Theme) -> Div {
         .border_1()
         .border_color(t.border_strong)
         .shadow(popup_shadows(t))
-        .font_family(crate::theme::SANS)
+        .font_family(crate::theme::sans())
         .text_size(dp(13.))
         .line_height(dp(18.))
 }

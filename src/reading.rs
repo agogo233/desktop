@@ -604,7 +604,7 @@ fn image_strip(
     let choice = |whole: bool, entry: &str| {
         let says = t!("reading-images-always-from", sender = entry);
         let label = fit_by(&says, ALWAYS_WIDEST, |s| {
-            text_width_in(s, 13., crate::theme::SANS, FontWeight::SEMIBOLD, cx)
+            text_width_in(s, 13., crate::theme::sans(), FontWeight::SEMIBOLD, cx)
         });
         let choose = always.choose.clone();
         button(t, ButtonKind::Secondary, &label, None)
@@ -665,7 +665,7 @@ const CARD_FIXED: f32 = 2. + 8. + 6. + 3. * 30. + 2. * 10. + BUTTONS_GAP;
 /// medium weight.
 fn fit_name(name: &str, room: f32, cx: &App) -> String {
     fit_by(name, room, |s| {
-        text_width_in(s, 13., crate::theme::SANS, FontWeight::MEDIUM, cx)
+        text_width_in(s, 13., crate::theme::sans(), FontWeight::MEDIUM, cx)
     })
 }
 
@@ -2046,7 +2046,7 @@ impl Nimbra {
                 .bg(t.hover)
                 .border_1()
                 .border_color(t.border)
-                .font_family(crate::theme::MONO)
+                .font_family(crate::theme::mono())
                 .text_size(dp(12.5))
                 .line_height(dp(20.))
                 .child(text(t.text)),
@@ -3771,7 +3771,7 @@ impl Nimbra {
                     let name = if p.name.is_empty() {
                         0.
                     } else {
-                        text_width_in(&p.name, 12.5, crate::theme::SANS, FontWeight::MEDIUM, cx)
+                        text_width_in(&p.name, 12.5, crate::theme::sans(), FontWeight::MEDIUM, cx)
                             + 6.
                     };
                     // `pill`: its padding, dot, gap and border around the word.
@@ -3781,7 +3781,7 @@ impl Nimbra {
                             + 6.
                             + 9.
                             + 2.
-                            + text_width(&t!("reading-you"), 12., crate::theme::SANS, cx)
+                            + text_width(&t!("reading-you"), 12., crate::theme::sans(), cx)
                     } else {
                         0.
                     };
@@ -4465,7 +4465,7 @@ impl Nimbra {
                 .bg(t.surface)
                 .border_1()
                 .border_color(t.border)
-                .font_family(crate::theme::MONO)
+                .font_family(crate::theme::mono())
                 .text_size(dp(20.))
                 .font_weight(FontWeight::MEDIUM)
                 .child(d.to_string())
@@ -6026,7 +6026,7 @@ fn fit_meta(text: &str, room: f32, cx: &App) -> String {
 /// The text at `size`, cut with "…" so that it fits `room`. GPUI's own truncation lays
 /// the text out before its box has a width and crops it, without the "…".
 fn fit_text(text: &str, size: f32, room: f32, cx: &App) -> String {
-    let width = |s: &str| text_width(s, size, crate::theme::SANS, cx);
+    let width = |s: &str| text_width(s, size, crate::theme::sans(), cx);
     if width(text) <= room {
         return text.to_string();
     }
@@ -6092,13 +6092,13 @@ pub(super) fn worded_bulk(extra: f32, cx: &App) -> f32 {
 /// How wide an `action_button` is with its word: its padding, icon and gap, and the word
 /// (measured in the regular face, a little more for its medium weight).
 pub(super) fn worded_action(label: &str, cx: &App) -> f32 {
-    9. + 16. + 6. + text_width(label, 13.5, crate::theme::SANS, cx) * 1.05 + 9.
+    9. + 16. + 6. + text_width(label, 13.5, crate::theme::sans(), cx) * 1.05 + 9.
 }
 
 /// How wide a `button` is with `label`: its padding and border, and the label in its
 /// semibold 13pt (measured in the regular face, a little more for the weight).
 pub(super) fn button_width(label: &str, cx: &App) -> f32 {
-    14. + text_width(label, 13., crate::theme::SANS, cx) * 1.07 + 14. + 2.
+    14. + text_width(label, 13., crate::theme::sans(), cx) * 1.07 + 14. + 2.
 }
 
 /// A toolbar action as an icon and a word (Done, Snooze, Reply, Forward); just the icon

@@ -1600,6 +1600,8 @@ pub struct Nimbra {
     list_width: f32,
     /// No split and row density (`list_look.rs`).
     look: crate::list_look::ListLook,
+    /// The families the interface draws in (`ui_font.rs`).
+    ui_font: crate::ui_font::UiFont,
     /// Where the composer opens, as last left (`composer_place.rs`).
     composer_place: crate::composer_place::ComposerPlace,
     /// The swipes' actions (Settings › General), and the row being swiped (`swiping.rs`).
@@ -2213,6 +2215,7 @@ impl Nimbra {
             list_open: std::env::var("NIMBRA_LIST").as_deref() != Ok("closed"),
             list_width,
             look: crate::list_look::load(),
+            ui_font: crate::ui_font::load(),
             composer_place: crate::composer_place::load(),
             swipes: crate::swipe::load(),
             sidebar_prefs: crate::sidebar_prefs::load(),
@@ -2906,7 +2909,7 @@ impl Nimbra {
         // As wide as its message on one line (with its padding and border), from 440 up to
         // 560; a longer message wraps rather than stretching the sheet across the window.
         let width =
-            (text_width(&body, 13., crate::theme::SANS, cx) + 2. * 22. + 2. + 2.).clamp(440., 560.);
+            (text_width(&body, 13., crate::theme::sans(), cx) + 2. * 22. + 2. + 2.).clamp(440., 560.);
         // The accounts to delete a label of every account's from, each picked or not, and
         // what deleting it there does to the mail.
         let picker = match &self.confirm {
@@ -3295,6 +3298,28 @@ impl Nimbra {
         self.look = look;
         cx.background_spawn(async move { crate::list_look::save(look) })
             .detach();
+        cx.notify();
+    }
+
+    /// Settings › Appearance: the sans nearly every control draws in, and the mono of keys
+    /// and code (None keeps what is there). Drawn in every window at once, and remembered.
+    pub(super) fn set_ui_font(
+        &mut self,
+        sans: Option<String>,
+        mono: Option<String>,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(sans) = sans {
+            self.ui_font.sans = sans;
+        }
+        if let Some(mono) = mono {
+            self.ui_font.mono = mono;
+        }
+        crate::ui_font::apply(&self.ui_font.sans, &self.ui_font.mono);
+        let font = self.ui_font.clone();
+        cx.background_spawn(async move { crate::ui_font::save(font) })
+            .detach();
+        cx.refresh_windows();
         cx.notify();
     }
 
@@ -3772,7 +3797,7 @@ fn balance_title(text: &str, size: f32, width: f32, cx: &App) -> String {
         return text.to_string();
     }
     let measure =
-        |s: &str| -> f32 { text_width_in(s, size, crate::theme::SANS, SUBJECT_WEIGHT, cx) };
+        |s: &str| -> f32 { text_width_in(s, size, crate::theme::sans(), SUBJECT_WEIGHT, cx) };
     let words: Vec<&str> = text.split(' ').collect();
     let widths: Vec<f32> = words.iter().map(|w| measure(w)).collect();
     let space = measure(" ");
@@ -3823,7 +3848,7 @@ fn balance_title(text: &str, size: f32, width: f32, cx: &App) -> String {
 /// An open email's subject: Geist in semibold, its lines balanced by `balance_title`.
 fn subject_title(text: impl IntoElement, size: f32, color: Hsla) -> Div {
     div()
-        .font_family(crate::theme::SANS)
+        .font_family(crate::theme::sans())
         .font_weight(SUBJECT_WEIGHT)
         .text_size(dp(size))
         .line_height(dp(subject_line(size)))
@@ -5020,7 +5045,7 @@ impl Nimbra {
             .relative()
             .flex()
             .size_full()
-            .font_family(crate::theme::SANS)
+            .font_family(crate::theme::sans())
             .text_size(dp(13.))
             .line_height(dp(18.))
             .text_color(t.text)
