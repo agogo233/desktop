@@ -62,24 +62,28 @@ pub fn save(font: UiFont) {
 static SANS: std::sync::RwLock<&'static str> = std::sync::RwLock::new(DEFAULT_SANS);
 static MONO: std::sync::RwLock<&'static str> = std::sync::RwLock::new(DEFAULT_MONO);
 
+fn read(slot: &std::sync::RwLock<&'static str>) -> &'static str {
+    *slot.read().unwrap_or_else(|e| e.into_inner())
+}
+
 /// The sans nearly every control draws in.
 pub fn sans() -> &'static str {
-    *SANS.read().unwrap_or_else(|e| e.into_inner())
+    read(&SANS)
 }
 
 /// The mono keys and code draw in.
 pub fn mono() -> &'static str {
-    *MONO.read().unwrap_or_else(|e| e.into_inner())
+    read(&MONO)
 }
 
 /// Draws in these families from now on. Picking a font is rare, and a `&'static str` is what
 /// `text_width` and every `.font_family()` want, so a name leaked a switch is fine.
 pub fn apply(sans: &str, mono: &str) {
-    if sans() != sans {
+    if read(&SANS) != sans {
         *SANS.write().unwrap_or_else(|e| e.into_inner()) =
             Box::leak(sans.to_owned().into_boxed_str());
     }
-    if mono() != mono {
+    if read(&MONO) != mono {
         *MONO.write().unwrap_or_else(|e| e.into_inner()) =
             Box::leak(mono.to_owned().into_boxed_str());
     }

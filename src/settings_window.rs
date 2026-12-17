@@ -2394,6 +2394,8 @@ impl SettingsWindow {
         } else {
             crate::ui_font::DEFAULT_SANS
         };
+        // Shared with the pick, which outlives this call: the options borrow `fonts`.
+        let fonts = std::sync::Arc::from(fonts);
         let options: Vec<&str> = std::iter::once(default_label.as_ref())
             .chain(fonts.iter().map(String::as_str))
             .collect();
@@ -2413,6 +2415,7 @@ impl SettingsWindow {
         } else {
             (t!("settings-ui-font"), t!("settings-ui-font-detail"))
         };
+        let pick = fonts.clone();
         row(
             t,
             &label,
@@ -2421,7 +2424,7 @@ impl SettingsWindow {
                 let family = if i == 0 {
                     default.to_owned()
                 } else {
-                    fonts[i - 1].clone()
+                    pick[i - 1].clone()
                 };
                 let (sans, mono) = if is_mono {
                     (None, Some(family))
