@@ -1,0 +1,120 @@
+name: Windows Portable
+
+# A portable (no-installer) Windows build of the app: built, tested, and packed into a
+# single zip with nimbra.exe and the assistants' helper (src/bin/nimbra-mcp.rs), uploaded
+# as the nimbra-windows-portable artifact (kept 7 days).
+#
+# The project distributes Nimbra on Windows as an Inno Setup installer (windows/installer.iss)
+# because the updater (src/update_windows.rs) and WebView2 handling depend on it; this
+# portable build is a deliberate exception: it accepts that a PC without WebView2 (some
+# Windows 10s) cannot render emails, and that there is no self-update. See docs/platforms.md.
+#
+# The zip holds the exes at its root and is uploaded as-is, so nothing is wrapped twice.
+# Secrets for the built-in sign-in clients and usage counts are passed to the build step
+# only (never to lint or test), as in .github/workflows/windows.yml.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-portable-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test on Windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+        # PowerShell: in Git Bash, Git's own /usr/bin/link comes before MSVC's link.exe.
+        shell: pwsh
+    steps:
+      # The files as they are in the repo (LF): patches/gpui.patch applies to the crate's
+      # LF sources, and would not with the runner's default CRLF checkout.
+      - name: Keep line endings
+        run: git config --global core.autocrlf false
+        working-directory: .
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: desktop
+      # Cargo builds GPUI's patched crates from third_party/gpui: GPUI 0.3.0 from crates.io
+      # plus patches/gpui.patch.
+      - name: Make the patched GPUI
+        run: scripts/gpui-patch.sh sync
+        shell: bash
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+          components: clippy
+      # OpenSSL for the encrypted store's SQLCipher is built from source (vendored-openssl):
+      # it takes the MSVC tools and NASM, and the runner's Perl.
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+      - uses: ilammy/setup-nasm@72793074d3c8cdda771dba85f6deafe00623038b # v1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: desktop
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Lint
+        run: cargo clippy --all-targets --features vendored-openssl
+      - name: Test
+        run: cargo test --features vendored-openssl
+      - name: Build
+        run: cargo build --release --features vendored-openssl
+        env:
+          # The C runtime built in, so nimbra.exe needs no Visual C++ Redistributable.
+          RUSTFLAGS: -C target-feature=+crt-static
+          # The Google and Microsoft sign-in clients, so accounts can be added, and the
+          # anonymous usage counts' write-only key (src/usage.rs). Repository secrets; only
+          # this step sees them, never the lint and test steps.
+          NIMBRA_BUILTIN_GOOGLE_CLIENT_ID: ${{ secrets.NIMBRA_GOOGLE_CLIENT_ID }}
+          NIMBRA_BUILTIN_GOOGLE_CLIENT_SECRET: ${{ secrets.NIMBRA_GOOGLE_CLIENT_SECRET }}
+          NIMBRA_BUILTIN_MICROSOFT_CLIENT_ID: ${{ secrets.NIMBRA_MICROSOFT_CLIENT_ID }}
+          NIMBRA_POSTHOG_KEY: ${{ secrets.NIMBRA_POSTHOG_KEY }}
+          NIMBRA_UPDATE_FEED: https://github.com/nimbra-mail/desktop/releases/latest/download/latest-windows.json
+      # Nothing may be missing from the package: fail before packing if either exe is absent.
+      - name: Check the built files
+        run: |
+          foreach ($file in 'nimbra.exe', 'nimbra-mcp.exe') {
+            if (-not (Test-Path "target\release\$file")) {
+              throw "Missing $file in target\release"
+            }
+          }
+      - name: Pack the portable zip
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"' |
+            Select-Object -First 1).Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force target\portable | Out-Null
+          Copy-Item target\release\nimbra.exe target\portable\
+          Copy-Item target\release\nimbra-mcp.exe target\portable\
+          Compress-Archive -Path target\portable\nimbra.exe, target\portable\nimbra-mcp.exe `
+            -DestinationPath "Nimbra-win64-$version.zip" -Force
+          Write-Output "Packed Nimbra-win64-$version.zip"
+      - name: Check the zip has every file
+        run: |
+          $zipPath = (Get-ChildItem -Path . -Filter 'Nimbra-win64-*.zip' | Select-Object -First 1).FullName
+          if (-not $zipPath) { throw "No Nimbra-win64-*.zip found" }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            $names = @($zip.Entries | ForEach-Object { $_.Name })
+          } finally {
+            $zip.Dispose()
+          }
+          foreach ($need in 'nimbra.exe', 'nimbra-mcp.exe') {
+            if ($names -notcontains $need) {
+              throw "Missing $need in the zip (has: $($names -join ', '))"
+            }
+          }
+          Write-Output "Zip holds: $($names -join ', ')"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nimbra-windows-portable
+          # The zip itself, at the workspace's desktop/ root: never wrapped in another.
+          path: desktop/Nimbra-win64-*.zip
+          if-no-files-found: error
+          retention-days: 7
