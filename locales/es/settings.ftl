@@ -169,6 +169,12 @@ settings-interface-size-detail = Todo lo que hay en las ventanas de Nimbra ({ -a
 settings-text-size = Tamaño del texto del correo
 # { $size } is the size's name, in lowercase ("default").
 settings-text-size-detail = El texto de tus correos: { $size } ({ -mod }+ y { -mod }−)
+# Settings › Appearance: the fonts the interface draws in.
+settings-ui-font = Interface font
+settings-ui-font-detail = What nearly everything is drawn in
+settings-ui-font-default = Default
+settings-ui-font-mono = Fixed-width font
+settings-ui-font-mono-detail = Keys, code and counts
 settings-app-icon = Icono de la app
 settings-inbox-type = Tipo de bandeja
 settings-inbox-default = Predeterminada

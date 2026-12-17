@@ -169,6 +169,12 @@ settings-interface-size-detail = Nimbra 窗口中的所有内容（{ -alt }{ -mo
 settings-text-size = 邮件文字大小
 # { $size } is the size's name, in lowercase ("default").
 settings-text-size-detail = 邮件的文字：{ $size }（{ -mod }+ 和 { -mod }−）
+# 设置 › 外观：界面绘字所用的字体。
+settings-ui-font = 界面字体
+settings-ui-font-detail = 几乎所有界面文字使用的字体
+settings-ui-font-default = 默认
+settings-ui-font-mono = 等宽字体
+settings-ui-font-mono-detail = 快捷键、代码和计数使用的字体
 settings-app-icon = App 图标
 settings-inbox-type = 收件箱类型
 settings-inbox-default = 默认

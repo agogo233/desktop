@@ -177,6 +177,12 @@ settings-interface-size-detail = Vše v oknech Nimbry ({ -alt }{ -mod }+ a { -al
 settings-text-size = Velikost textu pošty
 # { $size } is the size's name, in lowercase ("default").
 settings-text-size-detail = Text tvých e-mailů: { $size } ({ -mod }+ a { -mod }−)
+# Settings › Appearance: the fonts the interface draws in.
+settings-ui-font = Interface font
+settings-ui-font-detail = What nearly everything is drawn in
+settings-ui-font-default = Default
+settings-ui-font-mono = Fixed-width font
+settings-ui-font-mono-detail = Keys, code and counts
 settings-app-icon = Ikona aplikace
 settings-inbox-type = Typ doručené pošty
 settings-inbox-default = Výchozí

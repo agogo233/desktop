@@ -169,6 +169,12 @@ settings-interface-size-detail = Nimbra 윈도우의 모든 요소({ -alt }{ -mo
 settings-text-size = 메일 텍스트 크기
 # { $size } is the size's name, in lowercase ("default").
 settings-text-size-detail = 이메일의 텍스트: { $size }({ -mod }+ 및 { -mod }−)
+# Settings › Appearance: the fonts the interface draws in.
+settings-ui-font = Interface font
+settings-ui-font-detail = What nearly everything is drawn in
+settings-ui-font-default = Default
+settings-ui-font-mono = Fixed-width font
+settings-ui-font-mono-detail = Keys, code and counts
 settings-app-icon = 앱 아이콘
 settings-inbox-type = 받은 편지함 유형
 settings-inbox-default = 기본

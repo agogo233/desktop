@@ -169,6 +169,12 @@ settings-interface-size-detail = Everything in Nimbra's windows ({ -alt }{ -mod 
 settings-text-size = Mail text size
 # { $size } is the size's name, in lowercase ("default").
 settings-text-size-detail = The text of your emails: { $size } ({ -mod }+ and { -mod }−)
+# Settings › Appearance: the fonts the interface draws in.
+settings-ui-font = Interface font
+settings-ui-font-detail = What nearly everything is drawn in
+settings-ui-font-default = Default
+settings-ui-font-mono = Fixed-width font
+settings-ui-font-mono-detail = Keys, code and counts
 settings-app-icon = App Icon
 settings-inbox-type = Inbox Type
 settings-inbox-default = Default

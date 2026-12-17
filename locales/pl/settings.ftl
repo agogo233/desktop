@@ -169,6 +169,12 @@ settings-interface-size-detail = Wszystko w oknach Nimbry ({ -alt }{ -mod }+ i {
 settings-text-size = Rozmiar tekstu poczty
 # { $size } is the size's name, in lowercase ("default").
 settings-text-size-detail = Tekst twoich wiadomości: { $size } ({ -mod }+ i { -mod }−)
+# Settings › Appearance: the fonts the interface draws in.
+settings-ui-font = Interface font
+settings-ui-font-detail = What nearly everything is drawn in
+settings-ui-font-default = Default
+settings-ui-font-mono = Fixed-width font
+settings-ui-font-mono-detail = Keys, code and counts
 settings-app-icon = Ikona aplikacji
 settings-inbox-type = Typ skrzynki
 settings-inbox-default = Domyślny

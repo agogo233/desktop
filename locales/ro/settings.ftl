@@ -169,6 +169,12 @@ settings-interface-size-detail = Tot ce este în ferestrele Nimbra ({ -alt }{ -m
 settings-text-size = Mărimea textului din e-mailuri
 # { $size } is the size's name, in lowercase ("default").
 settings-text-size-detail = Textul e-mailurilor: { $size } ({ -mod }+ și { -mod }−)
+# Settings › Appearance: the fonts the interface draws in.
+settings-ui-font = Interface font
+settings-ui-font-detail = What nearly everything is drawn in
+settings-ui-font-default = Default
+settings-ui-font-mono = Fixed-width font
+settings-ui-font-mono-detail = Keys, code and counts
 settings-app-icon = Pictograma aplicației
 settings-inbox-type = Tip de inbox
 settings-inbox-default = Implicit

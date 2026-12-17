@@ -169,6 +169,12 @@ settings-interface-size-detail = Όλα όσα υπάρχουν στα παρά�
 settings-text-size = Μέγεθος κειμένου μηνυμάτων
 # { $size } is the size's name, in lowercase ("default").
 settings-text-size-detail = Το κείμενο των email σας: { $size } ({ -mod }+ και { -mod }−)
+# Settings › Appearance: the fonts the interface draws in.
+settings-ui-font = Interface font
+settings-ui-font-detail = What nearly everything is drawn in
+settings-ui-font-default = Default
+settings-ui-font-mono = Fixed-width font
+settings-ui-font-mono-detail = Keys, code and counts
 settings-app-icon = Εικονίδιο εφαρμογής
 settings-inbox-type = Τύπος εισερχομένων
 settings-inbox-default = Προεπιλογή

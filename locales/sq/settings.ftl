@@ -172,6 +172,12 @@ settings-interface-size-detail = Gjithçka në dritaret e Nimbra-s ({ -alt }{ -m
 settings-text-size = Madhësia e tekstit të postës
 # { $size } is the size's name, in lowercase ("default").
 settings-text-size-detail = Teksti i mesazheve tuaja: { $size } ({ -mod }+ dhe { -mod }−)
+# Settings › Appearance: the fonts the interface draws in.
+settings-ui-font = Interface font
+settings-ui-font-detail = What nearly everything is drawn in
+settings-ui-font-default = Default
+settings-ui-font-mono = Fixed-width font
+settings-ui-font-mono-detail = Keys, code and counts
 settings-app-icon = Ikona e aplikacionit
 settings-inbox-type = Lloji i kutisë hyrëse
 settings-inbox-default = E parazgjedhur

@@ -169,6 +169,12 @@ settings-interface-size-detail = Всё в окнах Nimbra ({ -alt }{ -mod }+ 
 settings-text-size = Размер текста писем
 # { $size } is the size's name, in lowercase ("default").
 settings-text-size-detail = Текст ваших писем: { $size } ({ -mod }+ и { -mod }−)
+# Settings › Appearance: the fonts the interface draws in.
+settings-ui-font = Interface font
+settings-ui-font-detail = What nearly everything is drawn in
+settings-ui-font-default = Default
+settings-ui-font-mono = Fixed-width font
+settings-ui-font-mono-detail = Keys, code and counts
 settings-app-icon = Значок приложения
 settings-inbox-type = Тип входящих
 settings-inbox-default = Стандартный

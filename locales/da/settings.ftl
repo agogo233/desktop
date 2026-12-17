@@ -169,6 +169,12 @@ settings-interface-size-detail = Alt i Nimbras vinduer ({ -alt }{ -mod }+ og { -
 settings-text-size = Tekststørrelse i mail
 # { $size } is the size's name, in lowercase ("default").
 settings-text-size-detail = Teksten i dine mails: { $size } ({ -mod }+ og { -mod }−)
+# Settings › Appearance: the fonts the interface draws in.
+settings-ui-font = Interface font
+settings-ui-font-detail = What nearly everything is drawn in
+settings-ui-font-default = Default
+settings-ui-font-mono = Fixed-width font
+settings-ui-font-mono-detail = Keys, code and counts
 settings-app-icon = Appsymbol
 settings-inbox-type = Indbakketype
 settings-inbox-default = Standard
