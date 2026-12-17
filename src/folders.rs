@@ -1,9 +1,29 @@
 //! Where the app keeps its files on each system: Application Support and Caches on a Mac,
-//! `%APPDATA%` and `%LOCALAPPDATA%` on Windows, the XDG folders elsewhere. The engine is
-//! told the same folders when the app starts (`install`), so everything Nimbra writes is
-//! in one place.
+//! `%APPDATA%` and `%LOCALAPPDATA%` on Windows, the XDG folders elsewhere. A portable
+//! copy (`portable.ini` beside the program) keeps `Data`, `Cache` and `Logs` next to
+//! itself instead. The engine is told the same folders when the app starts (`install`),
+//! so everything Nimbra writes is in one place.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+
+/// The marker file beside the program that makes it portable: data, cache and logs stay
+/// in the program's folder rather than in the user's.
+pub const PORTABLE_MARKER: &str = "portable.ini";
+
+/// The program's own folder when `portable.ini` sits beside `exe` (the running program).
+fn portable_root_for(exe: &Path) -> Option<PathBuf> {
+    let dir = exe.parent()?;
+    if dir.join(PORTABLE_MARKER).is_file() {
+        Some(dir.to_path_buf())
+    } else {
+        None
+    }
+}
+
+/// The program's own folder when the app runs portable.
+pub fn portable() -> Option<PathBuf> {
+    portable_root_for(&std::env::current_exe().ok()?)
+}
 
 /// The tests' own folders, made once a run, with `data` and `cache` in them; the engine is
 /// told them too, and keeps its secrets in a keychain in memory (`nimbra_core::testing`).
@@ -24,6 +44,13 @@ pub fn sandbox() -> &'static std::path::Path {
 
 /// The folder for settings and the encrypted stores.
 pub fn data() -> Option<PathBuf> {
+    data_in(portable().as_deref())
+}
+
+fn data_in(portable: Option<&Path>) -> Option<PathBuf> {
+    if let Some(root) = portable {
+        return Some(root.join("Data"));
+    }
     #[cfg(test)]
     return Some(sandbox().join("data"));
     #[cfg(all(not(test), target_os = "macos"))]
@@ -36,6 +63,13 @@ pub fn data() -> Option<PathBuf> {
 
 /// The folder for what can be downloaded again (updates, pictures).
 pub fn cache() -> Option<PathBuf> {
+    cache_in(portable().as_deref())
+}
+
+fn cache_in(portable: Option<&Path>) -> Option<PathBuf> {
+    if let Some(root) = portable {
+        return Some(root.join("Cache"));
+    }
     #[cfg(test)]
     return Some(sandbox().join("cache"));
     #[cfg(all(not(test), target_os = "macos"))]
@@ -49,10 +83,17 @@ pub fn cache() -> Option<PathBuf> {
 /// The folder for the debug log (`logging::keep_in_file`): Logs on a Mac, the cache
 /// folder elsewhere.
 pub fn logs() -> Option<PathBuf> {
+    logs_in(portable().as_deref())
+}
+
+fn logs_in(portable: Option<&Path>) -> Option<PathBuf> {
+    if let Some(root) = portable {
+        return Some(root.join("Logs"));
+    }
     #[cfg(all(not(test), target_os = "macos"))]
     return home().map(|home| home.join("Library/Logs/Nimbra"));
     #[cfg(any(test, not(target_os = "macos")))]
-    return cache();
+    return cache_in(None);
 }
 
 /// A file of the app's own, in `data()`.
@@ -84,12 +125,17 @@ pub fn downloads() -> Option<PathBuf> {
     home.map(|home| home.join("Downloads"))
 }
 
-/// Tells the engine the same folders, off a Mac (on a Mac it already uses them), and to
-/// remember Gmail's slow-downs there over a relaunch.
+/// Tells the engine the same folders, off a Mac (on a Mac it already uses them) or when
+/// portable, and to remember Gmail's slow-downs there over a relaunch.
 pub fn install() {
     nimbra_core::quota::keep_slow_downs();
+    let root = portable();
     #[cfg(not(target_os = "macos"))]
-    if let (Some(data), Some(cache)) = (data(), cache())
+    let tell = true;
+    #[cfg(target_os = "macos")]
+    let tell = root.is_some();
+    if tell
+        && let (Some(data), Some(cache)) = (data_in(root.as_deref()), cache_in(root.as_deref()))
         && let Err(error) = nimbra_core::paths::set(&data, &cache)
     {
         eprintln!("nimbra: {error:#}");
@@ -121,5 +167,27 @@ mod tests {
             !path.with_extension("json.partial").exists(),
             "nothing left half written"
         );
+    }
+
+    #[test]
+    fn a_portable_copy_keeps_data_cache_and_logs_beside_the_program() {
+        let root = std::env::temp_dir().join(format!("nimbra-portable-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).expect("the portable folder");
+        let exe = root.join("nimbra.exe");
+        assert!(
+            super::portable_root_for(&exe).is_none(),
+            "no marker, not portable"
+        );
+        std::fs::write(root.join(super::PORTABLE_MARKER), b"").expect("the marker");
+        assert_eq!(
+            super::portable_root_for(&exe),
+            Some(root.clone()),
+            "the marker makes it portable"
+        );
+        assert_eq!(super::data_in(Some(&root)), Some(root.join("Data")));
+        assert_eq!(super::cache_in(Some(&root)), Some(root.join("Cache")));
+        assert_eq!(super::logs_in(Some(&root)), Some(root.join("Logs")));
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

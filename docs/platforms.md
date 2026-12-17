@@ -56,6 +56,14 @@ by the app (`src/webview/wpe/`), on both. See "Building and testing on Linux" an
 | Icon and version of the program | `build.rs`, `assets/windows/nimbra.ico` | the bundle (`scripts/bundle-macos.sh`) | resources in nimbra.exe | the desktop file and icons (`linux/`) |
 | Installing | `scripts/bundle-macos.sh`, `windows/installer.iss` | a DMG | an installer for this user (Inno Setup) | a .deb, an .rpm, a tarball, an AppImage and a Flatpak manifest (`scripts/bundle-linux.sh`, `scripts/appimage.sh`, `linux/`) |
 
+**Portable copy.** With a `portable.ini` beside the program (`Nimbra.app/Contents/MacOS`
+on a Mac; `src/folders.rs`), data, cache and logs stay in `Data`, `Cache` and `Logs` next
+to it instead of the user's folders, and the engine is told the data and cache folders.
+The program's folder must be writable (not Program Files). Sign-in secrets still live in
+the system's keyring (Credential Manager on Windows), not in those folders: on another
+computer or account they must be signed in again, while the settings and mail stores
+travel with the folder.
+
 ## Emails in their own formatting
 
 `src/webview/mod.rs` lists what every platform's view must do. How each system does it:

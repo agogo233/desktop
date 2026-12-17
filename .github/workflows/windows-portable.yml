@@ -9,7 +9,8 @@ name: Windows Portable
 # portable build is a deliberate exception: it accepts that a PC without WebView2 (some
 # Windows 10s) cannot render emails, and that there is no self-update. See docs/platforms.md.
 #
-# The zip holds the exes at its root and is uploaded as-is, so nothing is wrapped twice.
+# The zip holds the exes and `portable.ini` at its root (the marker beside the program that
+# keeps data, cache and logs next to it) and is uploaded as-is, so nothing is wrapped twice.
 # Secrets for the built-in sign-in clients and usage counts are passed to the build step
 # only (never to lint or test), as in .github/workflows/windows.yml.
 on:
@@ -88,7 +89,8 @@ jobs:
           New-Item -ItemType Directory -Force target\portable | Out-Null
           Copy-Item target\release\nimbra.exe target\portable\
           Copy-Item target\release\nimbra-mcp.exe target\portable\
-          Compress-Archive -Path target\portable\nimbra.exe, target\portable\nimbra-mcp.exe `
+          New-Item -ItemType File -Force -Path target\portable\portable.ini | Out-Null
+          Compress-Archive -Path target\portable\nimbra.exe, target\portable\nimbra-mcp.exe, target\portable\portable.ini `
             -DestinationPath "Nimbra-win64-$version.zip" -Force
           Write-Output "Packed Nimbra-win64-$version.zip"
       - name: Check the zip has every file
@@ -102,7 +104,7 @@ jobs:
           } finally {
             $zip.Dispose()
           }
-          foreach ($need in 'nimbra.exe', 'nimbra-mcp.exe') {
+          foreach ($need in 'nimbra.exe', 'nimbra-mcp.exe', 'portable.ini') {
             if ($names -notcontains $need) {
               throw "Missing $need in the zip (has: $($names -join ', '))"
             }
