@@ -2395,7 +2395,7 @@ impl SettingsWindow {
             crate::ui_font::DEFAULT_SANS
         };
         // Shared with the pick, which outlives this call: the options borrow `fonts`.
-        let fonts = std::sync::Arc::from(fonts);
+        let fonts: std::sync::Arc<[String]> = std::sync::Arc::from(fonts);
         let options: Vec<&str> = std::iter::once(default_label.as_ref())
             .chain(fonts.iter().map(String::as_str))
             .collect();
