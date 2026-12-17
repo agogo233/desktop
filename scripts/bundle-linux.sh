@@ -49,9 +49,6 @@ if [ "${NIMBRA_RELEASE:-}" = "1" ]; then
     [ -n "${!name:-}" ] || { echo "error: $name is empty: set it or check $OAUTH_ENV" >&2; exit 1; }
   done
   echo "Including the Google and Microsoft sign-in clients"
-  # Release builds look for new versions in the website's manifest; the system installs
-  # them from the APT or DNF repository (src/update_linux.rs). Others never.
-  export NIMBRA_UPDATE_FEED="${NIMBRA_UPDATE_FEED:-https://nimbra.me/releases/latest.json}"
 fi
 
 # WPE WebKit, from NIMBRA_WPE_DIR (a folder scripts/wpe-build.sh made) or else the one

@@ -48,10 +48,7 @@ if [ "${NIMBRA_RELEASE:-}" = "1" ]; then
   echo "Including the Google and Microsoft sign-in clients"
 fi
 
-# Release builds update themselves from the website's manifest (src/update.rs); others never.
-if [ "${NIMBRA_RELEASE:-}" = "1" ]; then
-  export NIMBRA_UPDATE_FEED="https://nimbra.me/releases/latest.json"
-fi
+# Release builds no longer check for updates (src/update.rs): the feed is never set.
 
 scripts/gpui-patch.sh sync
 if [ -n "$TARGET" ]; then

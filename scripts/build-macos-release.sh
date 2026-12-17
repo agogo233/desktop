@@ -17,8 +17,7 @@
 # The release workflow (.github/workflows/macos.yml) runs it on GitHub's Macs, from the
 # release tag; `scripts/release --local` runs it on this Mac. Either way it needs a
 # Developer ID Application certificate in a keychain, a way to notarize
-# (scripts/notarize-macos.sh), NIMBRA_POSTHOG_KEY and the sign-in clients
-# (scripts/bundle-macos.sh).
+# (scripts/notarize-macos.sh) and the sign-in clients (scripts/bundle-macos.sh).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -37,7 +36,6 @@ done
 
 VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
 TAG="v$VERSION"
-[ -n "${NIMBRA_POSTHOG_KEY:-}" ] || fail "NIMBRA_POSTHOG_KEY is not set (see docs/releasing.md)."
 export NIMBRA_RELEASE=1
 mkdir -p dist
 
@@ -77,7 +75,6 @@ release_dmg() {
     arch="$(lipo -archs "$app/Contents/MacOS/$bin")"
     [ "$arch" = "$want" ] || fail "$bin in $app is for $arch, not $want."
   done
-  grep -qa "$NIMBRA_POSTHOG_KEY" "$app/Contents/MacOS/nimbra" || fail "The usage-count key isn't in the build."
   ./scripts/notarize-macos.sh "$app"
   ./scripts/dmg-macos.sh "$app" "$dmg"
   ./scripts/sign-macos.sh "$dmg"

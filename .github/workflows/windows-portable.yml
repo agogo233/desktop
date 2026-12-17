@@ -68,14 +68,11 @@ jobs:
         env:
           # The C runtime built in, so nimbra.exe needs no Visual C++ Redistributable.
           RUSTFLAGS: -C target-feature=+crt-static
-          # The Google and Microsoft sign-in clients, so accounts can be added, and the
-          # anonymous usage counts' write-only key (src/usage.rs). Repository secrets; only
-          # this step sees them, never the lint and test steps.
+          # The Google and Microsoft sign-in clients, so accounts can be added. Repository
+          # secrets; only this step sees them, never the lint and test steps.
           NIMBRA_BUILTIN_GOOGLE_CLIENT_ID: ${{ secrets.NIMBRA_GOOGLE_CLIENT_ID }}
           NIMBRA_BUILTIN_GOOGLE_CLIENT_SECRET: ${{ secrets.NIMBRA_GOOGLE_CLIENT_SECRET }}
           NIMBRA_BUILTIN_MICROSOFT_CLIENT_ID: ${{ secrets.NIMBRA_MICROSOFT_CLIENT_ID }}
-          NIMBRA_POSTHOG_KEY: ${{ secrets.NIMBRA_POSTHOG_KEY }}
-          NIMBRA_UPDATE_FEED: https://github.com/nimbra-mail/desktop/releases/latest/download/latest-windows.json
       # Nothing may be missing from the package: fail before packing if either exe is absent.
       - name: Check the built files
         run: |

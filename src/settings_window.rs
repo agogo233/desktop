@@ -2355,13 +2355,13 @@ impl SettingsWindow {
             cx,
             |n| n.settings.auto_update = !n.settings.auto_update,
         );
-        // Opening at login needs macOS 13 on a Mac. Updating is everywhere; on Linux only the
-        // .deb's Nimbra has a package source to update from.
+        // Opening at login needs macOS 13 on a Mac. Updates are disabled, so the update row
+        // stays only for a build that can update (none, as they are off).
         let mut rows = vec![tray_row, every_row, save_row];
         if crate::system::can_open_at_login() {
             rows.insert(0, login_row);
         }
-        if !cfg!(target_os = "linux") || crate::update::enabled() {
+        if crate::update::enabled() {
             rows.push(update_row);
         }
         if bundled() {
@@ -7523,16 +7523,6 @@ impl SettingsWindow {
         } else {
             t!("settings-clear-detail")
         };
-        let counting = self.owner.read(cx).settings.usage_counts;
-        let usage_row = self.toggle(
-            t,
-            "usage-counts",
-            &t!("settings-usage-counts"),
-            &t!("settings-usage-counts-detail"),
-            counting,
-            cx,
-            |n| n.settings.usage_counts = !n.settings.usage_counts,
-        );
         // How far back every account's mail is kept here (and downloaded, in the
         // background); an account's page can keep its own.
         let keep_row = {
@@ -7668,7 +7658,6 @@ impl SettingsWindow {
                     ),
                 ],
             ),
-            group(t, None, vec![usage_row]),
         ]);
         out
     }

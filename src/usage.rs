@@ -9,9 +9,8 @@
 //! random every time and PostHog keeps no person profile for it, so two launches cannot be
 //! linked. Daily users are the launches marked `first_today`; opens are all of them.
 //!
-//! Only builds made with `NIMBRA_POSTHOG_KEY` set send anything (the release builds; see
-//! `scripts/bundle-macos.sh`), and never debug builds, test runs or when the switch in
-//! Settings › Privacy is off.
+//! Telemetry is disabled: `opened` never sends anything, whatever the build provides. The
+//! module keeps the counting logic and its tests, so nothing else changes.
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -19,8 +18,9 @@ use std::time::Duration;
 /// PostHog's capture endpoint for the EU region.
 const ENDPOINT: &str = "https://eu.i.posthog.com/i/v0/e/";
 
-/// The project's write-only key, given at build time.
-const KEY: Option<&str> = option_env!("NIMBRA_POSTHOG_KEY");
+/// The project's write-only key. Telemetry is disabled: the key is never set, whatever the
+/// build provides, so nothing is ever sent (`opened` returns before the request).
+const KEY: Option<&str> = None;
 
 /// Counts this launch, off the main thread. Does nothing when counting is off or not built in.
 pub fn opened(enabled: bool) {

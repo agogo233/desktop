@@ -85,7 +85,6 @@ PY
 
 gh auth status >/dev/null 2>&1 || fail "Sign in to GitHub first: gh auth login"
 if [ "$LOCAL" = 1 ]; then
-  [ -n "${NIMBRA_POSTHOG_KEY:-}" ] || fail "NIMBRA_POSTHOG_KEY is not set in $BUILD_ENV (see docs/releasing.md)."
   xcrun notarytool history --keychain-profile "$NIMBRA_NOTARY_PROFILE" >/dev/null 2>&1 \
     || fail "The notary profile \"$NIMBRA_NOTARY_PROFILE\" doesn't work (see docs/releasing.md)."
 elif [ "$SKIP_INTEL" = 1 ]; then

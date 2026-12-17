@@ -21,7 +21,8 @@
 //! The Intel Macs' build reads its own feed, `latest-intel.json` on the newest release,
 //! whose disk image is the Intel one; under Rosetta it reads the main feed instead.
 //!
-//! A build without `NIMBRA_UPDATE_FEED` (any build that isn't a release) never updates.
+//! Updates are disabled: no build checks or installs one, whatever `NIMBRA_UPDATE_FEED` is
+//! set to (`enabled` is always off).
 //! Settings › General › Update automatically turns the checks off.
 
 use std::io::Read;
@@ -170,9 +171,10 @@ fn report(reporter: &Reporter, progress: Option<Progress>) {
     }
 }
 
-/// Whether this build can update itself at all.
+/// Whether this build can update itself at all. Always off: updates are disabled
+/// (`NIMBRA_UPDATE_FEED` is never set, and this short-circuits any feed, even a runtime one).
 pub fn enabled() -> bool {
-    FEED.is_some() && bundle().is_some()
+    false
 }
 
 /// What a check found.
@@ -208,9 +210,16 @@ fn staged_app() -> Option<PathBuf> {
     Some(work_dir()?.join("Nimbra.app"))
 }
 
-/// The version waiting in the caches, if one is (and it is newer than this one).
+/// The version waiting in the caches, if one is (and it is newer than this one). With
+/// updates off, any leftover is cleared instead.
 #[cfg(not(any(target_os = "windows", target_os = "linux")))]
 pub fn staged() -> Option<String> {
+    if !enabled() {
+        if let Some(work) = work_dir() {
+            let _ = std::fs::remove_dir_all(work);
+        }
+        return None;
+    }
     let app = staged_app()?;
     let version = version_of(&app)?;
     newer(&version, env!("CARGO_PKG_VERSION")).then_some(version)
